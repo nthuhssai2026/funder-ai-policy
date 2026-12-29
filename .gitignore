@@ -1,0 +1,4 @@
+__pycache__/
+snapshots/
+server/.env
+server/usage.log

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>補助機構 AI 規範資料庫</title>
+<meta name="claude:search" content="國際補助機構對生成式 AI 使用規範的可篩選資料庫。可切換審查委員、申請人、承辦人三種視角，看各機構規範的分布圖、比較表與官方來源，並針對篩選結果提問。白底深藍配朱紅。又稱 funding agency AI policy tracker。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10161f);--ink:light-dark(#14202e,#e8edf3);--mute:light-dark(#4d5b6b,#a5b2c1);--line:light-dark(#cfd6de,#334150);--soft:light-dark(#f1f3f5,#1a2430);--navy:light-dark(#12325a,#0b2342);--link:light-dark(#0b57a4,#8fc1f5);--hot:light-dark(#c5371c,#ff8a6b);--chip:light-dark(#12325a,#2b5c94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'Noto Sans TC','Microsoft JhengHei',sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.15;font-weight:900;margin:0 0 10px}h2{font-size:24px;line-height:1.3;margin:0 0 8px}h3{font-size:18px;margin:0 0 6px}p{margin:0 0 10px;max-width:46em}
+a{color:var(--link)}button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--bg);padding:6px 14px;border-radius:4px;cursor:pointer}
+button[aria-pressed=true]{background:var(--chip);color:#fff;border-color:var(--chip)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}.small{font-size:14px;color:var(--mute)}.hot{color:var(--hot);font-weight:700}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--navy);color:#fff}header p{color:#dbe5f0}.views{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.views button{background:transparent;color:#fff;border-color:#8ba3be}.views button[aria-pressed=true]{background:#fff;color:#12325a;border-color:#fff;font-weight:700}
+</style>
+<header class="band"><div class="in"><h1>各國補助機構怎麼規範 AI？</h1><p id="lead"></p>
+<div class="views" id="views" role="group" aria-label="查詢視角"></div></div></header>
+<style>
+.spec{display:grid;grid-template-columns:minmax(0,1fr);border-top:2px solid var(--ink)}
+.lv{display:grid;grid-template-columns:150px 44px minmax(0,1fr);gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.lv>button{border:0;background:none;padding:4px 0;text-align:left;font-weight:700}.lv>button[aria-pressed=true]{color:var(--hot);background:none;text-decoration:underline}
+.lv b{font-size:28px;line-height:1;font-weight:900;text-align:right}.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:2px 10px;background:var(--chip);border-color:var(--chip);color:#fff;font-size:14px}
+.chips button.add{background:var(--bg);color:var(--ink);border:1px dashed var(--mute)}.un .chips button{background:var(--soft);color:var(--ink);border-color:var(--line)}
+.dims{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+@media(max-width:600px){.lv{grid-template-columns:minmax(0,1fr) auto}.lv .chips{grid-column:1/-1}}
+</style>
+<section class="band"><div class="in"><h2 id="dimT"></h2><p id="dimD" class="small"></p><div class="dims" id="dims" role="group" aria-label="分布圖的比較面向"></div>
+<div class="spec" id="spec"></div><p class="small" style="margin-top:10px">點類別可篩選，點機構可看全文。虛線框為補充待核的機構。「未載明」表示所引文件沒有交代，不推定允許或禁止。</p></div></section>
+<style>
+.filt{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;align-items:end;margin-bottom:10px}.filt label{font-size:14px;display:grid;gap:3px}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--mute);background:var(--bg);border-radius:4px;padding:8px 10px;font-size:16px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}th{text-align:left;border-bottom:2px solid var(--ink);padding:8px;font-size:14px}td{vertical-align:top;border-bottom:1px solid var(--line);padding:12px 8px;font-size:15px}
+th:first-child,td:first-child{width:21%;padding-left:0}td .open{border:0;background:none;padding:0;min-height:0;color:var(--link);text-align:left;font-weight:700;text-decoration:underline}
+.tag{font-weight:700;display:block}.none{color:var(--mute)}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
+@media(max-width:860px){.filt{grid-template-columns:1fr 1fr}.filt label:first-child{grid-column:1/-1}}
+@media(max-width:700px){table,tbody{display:block}thead{display:none}tr{display:grid;padding:12px 0;border-bottom:1px solid var(--line)}td,td:first-child{display:block;width:auto;border:0;padding:4px 0}td[data-l]::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute)}}
+</style>
+<section class="band" style="background:var(--soft)" id="list"><div class="in"><h2>篩選與比較</h2>
+<div class="filt"><label>關鍵字<input id="q" type="search" placeholder="例如：保密、翻譯、偵測"></label><label>地區<select id="region"></select></label>
+<label>資料狀態<select id="status"><option value="">全部</option><option>原清單</option><option>補充待核</option></select></label>
+<label>範圍<select id="core"><option value="">全部機構</option><option value="1">優先國家（美中日英歐韓與臺灣）</option></select></label><button id="reset">清除篩選</button></div>
+<div class="row"><p id="count" aria-live="polite" style="margin:0;font-weight:700"></p><button id="csv">複製為 CSV</button></div>
+<table><thead><tr id="thead"></tr></thead><tbody id="tb"></tbody></table></div></section>
+<style>
+.ask{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:32px}.sug{display:grid;gap:8px;margin:12px 0}.sug button{text-align:left}
+#log{display:grid;gap:14px;align-content:start}.me{font-weight:700;border-left:0}.ai{border-top:1px solid var(--line);padding-top:10px;white-space:pre-wrap}.cite{min-height:28px;padding:0 6px;font-size:14px;margin:0 2px;color:var(--link)}
+.go{background:var(--chip);color:#fff;border-color:var(--chip)}#pass{margin-top:8px}@media(max-width:860px){.ask{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="ask"><div class="in"><h2>就篩選結果提問</h2><p id="askD"></p><div class="ask"><div>
+<label for="qa">你的問題</label><textarea id="qa" rows="4" maxlength="1000"></textarea><div id="passW" hidden><label for="pass">通行碼</label><input id="pass" type="password" autocomplete="off"></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button class="go" id="send">送出</button><button id="pack">複製提問包</button></div>
+<p class="small" id="mode" style="margin-top:8px"></p><div class="sug" id="sug"></div></div><div id="log" aria-live="polite"></div></div></div></section>
+<style>
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 40px}.notes ul{margin:0;padding:0;list-style:none}.notes li{border-top:1px solid var(--line);padding:10px 0}@media(max-width:860px){.notes{grid-template-columns:minmax(0,1fr)}}
+dialog{width:min(860px,calc(100vw - 24px));max-height:88vh;border:0;border-radius:6px;padding:24px;background:var(--bg);color:var(--ink);overflow:auto}dialog::backdrop{background:#000a}dl{display:grid;grid-template-columns:150px minmax(0,1fr);margin:0}dt,dd{margin:0;padding:9px 0;border-top:1px solid var(--line)}dt{font-weight:700}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}dd{border:0;padding-top:0}}
+</style>
+<section class="band" style="background:var(--soft)" id="notes"><div class="in notes"><div><h2>待團隊確認</h2><ul id="flags"></ul></div><div><h2>資料缺口</h2><ul id="gaps"></ul><h2 style="margin-top:28px">編碼方式</h2>
+<p>原清單的說明文字照錄，未改動。分類（例如「限周邊輔助」）是依文字所做的初步編碼，須由團隊覆核。「對品質與人類貢獻的立場」只編了會議討論版已判讀的 NIH、Horizon Europe、UKRI、DFG，其餘待編碼。</p><p id="watch" class="small"></p></div></div></section>
+<dialog id="dlg" aria-labelledby="dT"><div class="row"><h2 id="dT"></h2><button id="dX">關閉</button></div><div id="dB"></div></dialog>
+<script type="application/json" id="db">/*DATA*/</script><script type="application/json" id="pr">/*PROMPT*/</script><script type="application/json" id="ws">/*WATCH*/</script>
+<script>{
+const $=i=>document.getElementById(i),J=i=>JSON.parse($(i).textContent),D=J('db'),P=D.policies,PROMPT=J('pr'),W=J('ws'),N='未載明';
+const API=/*API*/"";
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const DIM={reviewer:['審查人能不能用 AI','由嚴到寬排列。「不得輸入申請內容」指文件只交代輸入限制，未說明其他用途。'],scoring:['申請人用 AI，會不會影響評選','「不認定 AI 代筆」指由 AI 主要撰寫或直接生成的申請書不被接受。'],consequence:['有疑義時怎麼處理','「循既有程序」指通報、違反保密義務或既有學術倫理程序，未另訂 AI 專屬處置。'],disclosure:['申請人要不要揭露','依揭露義務強弱排列。']};
+const V={reviewer:{n:'審查委員',dims:['reviewer','scoring','consequence'],cols:['reviewer','selection','consequence'],s:['我可以用 AI 潤飾自己寫的審查意見嗎？各機構怎麼規定？','懷疑申請書由 AI 代寫時，各機構要求審查人怎麼做？','申請人揭露使用 AI，審查人可以因此扣分嗎？']},
+applicant:{n:'申請人',dims:['disclosure','scoring'],cols:['applicant','execution','selection'],s:['哪些機構要求揭露？哪些用途可以免揭露？','只用 AI 翻譯或潤飾，需要說明嗎？','揭露使用 AI，會不會影響評選？']},
+officer:{n:'承辦人（疑義處理）',dims:['consequence','disclosure','reviewer'],cols:['selection','consequence','who'],s:['哪些機構明文規定違規後果？各是什麼？','誰須聲明、誰能查閱聲明，各機構怎麼規定？','審查人不當使用 AI 時，可以怎麼處理？']}};
+const CN={applicant:'申請書撰寫與揭露',execution:'執行與成果報告',selection:'評選機制與疑義處理',reviewer:'審查人使用 AI',consequence:'疑義處理及後果',who:'誰須聲明／誰能查閱'},CODE={applicant:'disclosure',selection:'scoring',reviewer:'reviewer',consequence:'consequence'};
+let st={v:'reviewer',dim:'reviewer',f:{}},busy=false,sample=null,backend=null,hist=[];
+const hay=p=>[p.name,p.full_name,p.short,p.region,p.scope,...Object.values(p.text),...Object.values(p.codes)].join(' ').toLowerCase();
+const base=()=>{const q=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);return P.filter(p=>q.every(w=>hay(p).includes(w))&&(!$('region').value||p.region===$('region').value)&&(!$('status').value||p.status===$('status').value)&&(!$('core').value||p.core))};
+const rows=()=>base().filter(p=>Object.entries(st.f).every(([k,v])=>p.codes[k]===v));
+const cell=(p,c)=>c==='who'?`<span>聲明：${esc(p.declare_who)}</span><br><span>查閱：${esc(p.view_who)}</span>`:`${CODE[c]?`<span class="tag ${p.codes[CODE[c]]===N?'none':''}">${esc(p.codes[CODE[c]])}</span>`:''}${p.text[c]===N?'':esc(p.text[c])}`;
+function draw(){const v=V[st.v],b=base(),r=rows();
+ $('views').innerHTML=Object.entries(V).map(([k,x])=>`<button data-v="${k}" aria-pressed="${k===st.v}">${x.n}</button>`).join('');
+ $('dimT').textContent=DIM[st.dim][0];$('dimD').textContent=DIM[st.dim][1];
+ $('dims').innerHTML=v.dims.map(k=>`<button data-dim="${k}" aria-pressed="${k===st.dim}">${DIM[k][0]}</button>`).join('');
+ $('spec').innerHTML=D.levels[st.dim].map(l=>{const a=b.filter(p=>p.codes[st.dim]===l);return `<div class="lv ${l===N?'un':''}"><button data-l="${l}" aria-pressed="${st.f[st.dim]===l}">${l}</button><b>${a.length}</b><div class="chips">${a.map(p=>`<button data-id="${p.id}" class="${p.status==='補充待核'?'add':''}">${esc(p.short)}</button>`).join('')}</div></div>`}).join('');
+ $('thead').innerHTML='<th>機構</th>'+v.cols.map(c=>`<th>${CN[c]}</th>`).join('');
+ $('tb').innerHTML=r.map(p=>`<tr><td><button class="open" data-id="${p.id}">${esc(p.name)}</button><div class="small">${esc(p.region)}${p.status==='補充待核'?'　<span class="hot">補充待核</span>':''}</div></td>${v.cols.map(c=>`<td data-l="${CN[c]}">${cell(p,c)}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="4">沒有符合的機構，請放寬篩選條件。</td></tr>';
+ const f=Object.entries(st.f).map(([k,x])=>`${DIM[k][0]}：${x}`).join('；');$('count').textContent=`符合 ${r.length} 個，共 ${P.length} 個機構`+(f?`（${f}）`:'');
+ $('askD').textContent=r.length?`回答只依據目前篩選出的 ${r.length} 個機構，並附來源編號。改變上方篩選，提問範圍會跟著改變。`:'目前沒有符合的機構，請先放寬篩選條件。';$('send').disabled=busy||!r.length;
+ $('sug').innerHTML=v.s.map(s=>`<button data-s="${s}">${s}</button>`).join('')}
+function open(id){const p=P.find(x=>x.id===id);if(!p)return;$('dT').textContent=p.name;const w=p.sources.map(s=>W[s.url]).filter(Boolean);
+ const R=[['申請書撰寫與揭露',p.text.applicant],['執行與成果報告',p.text.execution],['評選機制與疑義處理',p.text.selection],['審查人使用 AI',p.text.reviewer],['疑義處理及後果',p.text.consequence],['誰須聲明',p.declare_who],['誰能查閱聲明',p.view_who],['初步編碼',`審查人：${p.codes.reviewer}；揭露：${p.codes.disclosure}；評選：${p.codes.scoring}；後果：${p.codes.consequence}；立場：${p.codes.stance}`],['適用範圍與版本',p.scope],['資料依據',`${p.status}。${p.basis}`]];
+ $('dB').innerHTML=`<dl>${R.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}<dt>官方來源</dt><dd>${p.sources.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>${s.added?'（本次補充）':''}`).join('<br>')}</dd>${p.flag?`<dt class="hot">待確認</dt><dd>${esc(p.flag)}</dd>`:''}${w.length?`<dt>最近追蹤</dt><dd>${w.map(x=>esc(x.checked+' '+x.status)).join('<br>')}</dd>`:''}</dl>`;$('dlg').showModal()}
+const slim=r=>r.map(p=>({id:p.id,機構:p.name,地區:p.region,狀態:p.status,...p.text,誰須聲明:p.declare_who,誰能查閱:p.view_who,編碼:p.codes,版本:p.scope,待確認事項:p.flag}));
+const pack=(q,r)=>`${PROMPT}\n\n使用者視角：${V[st.v].n}\n\n【資料】\n${JSON.stringify(slim(r))}\n\n【問題】\n${q}`;
+function show(el,t,ids){el.innerHTML=esc(t).replace(/\[(\d+(?:\s*[,、，]\s*\d+)*)\]/g,(m,g)=>g.split(/\s*[,、，]\s*/).map(n=>ids.has(+n)?`<button class="cite" data-id="${n}">${esc(P.find(p=>p.id==n).short)}</button>`:`[${n}：來源不在本次範圍]`).join(''))}
+async function ask(){const q=$('qa').value.trim(),r=rows();if(!q||busy||!r.length)return;if(!sample&&!backend){copy(pack(q,r),$('pack'));$('mode').textContent='這個頁面尚未連上問答服務。提問包已複製，請貼到你慣用的 AI。';return}
+ busy=true;$('send').disabled=true;const m=document.createElement('div'),a=document.createElement('div');m.className='me';m.textContent=q;a.className='ai';a.textContent='查詢資料中…';const w=document.createElement('div');w.append(m,a);$('log').prepend(w);const ids=new Set(r.map(p=>p.id));
+ try{let t;if(sample){const past=hist.slice(-2).flatMap(h=>[{role:'user',content:h.q},{role:'assistant',content:h.a}]);const o=await sample([...past,{role:'user',content:pack(q,r)}],{cache:false,onText:x=>show(a,x.text,ids)});t=o.text+(o.truncated?'\n（回答過長，已截斷）':'')}
+ else{const x=await fetch(backend+'/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:q,ids:[...ids],view:V[st.v].n,passcode:$('pass').value,history:hist.slice(-2)})});const j=await x.json();if(!x.ok)throw Error(j.error||'服務錯誤');t=j.text}
+ show(a,t,ids);hist.push({q,a:t});$('qa').value=''}catch(e){const c=e&&e.code;a.textContent='無法取得回答：'+(c==='rate_limited'?'使用次數已達上限，請稍後再試。':c==='not_granted'?'尚未允許使用 Claude。可改用「複製提問包」。':(e&&e.message||'連線失敗'))}
+ busy=false;$('send').disabled=!rows().length}
+async function copy(t,b){const o=b.dataset.o||(b.dataset.o=b.textContent);try{await navigator.clipboard.writeText(t);b.textContent='已複製'}catch{b.textContent='無法複製'}setTimeout(()=>b.textContent=o,1800)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.v){st={v:d.v,dim:V[d.v].dims[0],f:{}};draw()}else if(d.dim){st.dim=d.dim;draw()}else if(d.l){st.f[st.dim]===d.l?delete st.f[st.dim]:st.f[st.dim]=d.l;draw()}else if(d.id)open(+d.id);else if(d.s){$('qa').value=d.s;$('qa').focus()}});
+for(const i of['q','region','status','core'])$(i).addEventListener('input',draw);
+$('reset').onclick=()=>{for(const i of['q','region','status','core'])$(i).value='';st.f={};draw()};$('dX').onclick=()=>$('dlg').close();$('send').onclick=ask;
+$('pack').onclick=()=>{const q=$('qa').value.trim()||'（請在此填入問題）';copy(pack(q,rows()),$('pack'))};
+$('csv').onclick=()=>{const c=x=>{x=String(x??'');if(/^[=+\-@]/.test(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};const H=['編號','機構','地區','資料狀態','申請書撰寫與揭露','執行與成果報告','評選機制與疑義處理','審查人使用AI','疑義處理及後果','誰須聲明','誰能查閱','編碼_審查人','編碼_揭露','編碼_評選','編碼_後果','編碼_立場','版本','來源','待確認'];copy([H,...rows().map(p=>[p.id,p.name,p.region,p.status,p.text.applicant,p.text.execution,p.text.selection,p.text.reviewer,p.text.consequence,p.declare_who,p.view_who,p.codes.reviewer,p.codes.disclosure,p.codes.scoring,p.codes.consequence,p.codes.stance,p.scope,p.sources.map(s=>s.url).join(' '),p.flag])].map(r=>r.map(c).join(',')).join('\r\n'),$('csv'))};
+const lim=P.filter(p=>p.codes.reviewer!==N).length,con=P.filter(p=>p.codes.consequence==='明文後果').length;
+$('lead').textContent=`${P.length} 個機構中，${lim} 個訂有審查人使用 AI 的規則，只有 ${con} 個寫明違規後果。資料日期 ${D.data_date}，以${D.base}。`;
+$('region').innerHTML='<option value="">全部</option>'+[...new Set(P.map(p=>p.region))].map(x=>`<option>${x}</option>`).join('');
+$('flags').innerHTML=P.filter(p=>p.flag).map(p=>`<li><b>${esc(p.short)}</b>　${esc(p.flag)}</li>`).join('');$('gaps').innerHTML=D.gaps.map(g=>`<li><b>${esc(g.target)}</b>　${esc(g.note)}</li>`).join('');
+const ck=Object.values(W).map(x=>x.checked).sort().pop();$('watch').textContent=ck?`官方網址最近一次自動追蹤：${ck}。`:'自動追蹤尚未執行過，官方網址的最近狀態會在第一次執行後顯示。';
+$('mode').textContent='可用「複製提問包」把規則、資料與問題一次貼到自己的 AI。';draw();
+(async()=>{try{sample=window.claude?.use?await window.claude.use('sample'):null}catch{}if(sample){$('mode').textContent='由 Claude 回答，會使用你自己的 Claude 額度。回答請回官方來源核對。';return}
+ for(const u of[API,location.protocol.startsWith('http')?location.origin:''].filter(Boolean))try{const x=await fetch(u.replace(/\/$/,'')+'/api/status');const j=await x.json();if(j.service==='funder-ai-policy'&&j.api_key_set){backend=u.replace(/\/$/,'');$('passW').hidden=!j.passcode_required;$('mode').textContent=`已連上中心問答服務，今日已用 ${j.used_today}／${j.daily_limit} 次。`;return}}catch{}})();
+}</script></body></html>
