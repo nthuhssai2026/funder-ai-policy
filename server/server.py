@@ -29,7 +29,9 @@ def reserve():
 def context(ids):
     db = json.loads((ROOT / "data/policies.json").read_text(encoding="utf-8"))
     keep = ("id", "name", "region", "status", "text", "declare_who", "view_who", "codes", "scope", "flag")
-    return [{k: p[k] for k in keep} for p in db["policies"] if p["id"] in ids]
+    hf = ROOT / "data/history.json"
+    fresh = {e["id"] for e in json.loads(hf.read_text(encoding="utf-8")) if not e["reviewed"]} if hf.exists() else set()
+    return [{**{k: p[k] for k in keep}, "自動更新待核": p["id"] in fresh} for p in db["policies"] if p["id"] in ids]
 
 def ask(question, ids, view, history):
     data = context(ids)

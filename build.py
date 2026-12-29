@@ -17,6 +17,8 @@ def validate(db):
         if not p["sources"]: errs.append(f"#{p['id']} 沒有官方來源")
         for s in p["sources"]:
             if not s["url"].startswith("https://"): errs.append(f"#{p['id']} 網址須為 https：{s['url']}")
+        for s in p.get("watch", []):
+            if not s["url"].startswith("https://"): errs.append(f"#{p['id']} 網址須為 https：{s['url']}")
     return errs
 
 def main():
@@ -26,13 +28,15 @@ def main():
         print("資料有誤，未產生網頁：\n" + "\n".join(errs)); return 1
     f = B / "data/watch_status.json"
     watch = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    hf = B / "data/history.json"
+    hist = [e for e in json.loads(hf.read_text(encoding="utf-8")) if not e["undone"]] if hf.exists() else []
     api = os.environ.get("ASK_API", "")
     h = (B / "template.html").read_text(encoding="utf-8")
     for mark, val in (("/*DATA*/", js(db)), ("/*PROMPT*/", js((B / "prompt/ask.md").read_text(encoding="utf-8"))),
-                      ("/*WATCH*/", js(watch)), ('/*API*/""', js(api))):
+                      ("/*WATCH*/", js(watch)), ("/*HIST*/", js(hist)), ('/*API*/""', js(api))):
         assert h.count(mark) == 1, mark
         h = h.replace(mark, val)
-    (B / "index.html").write_text(h, encoding="utf-8")
+    with open(B / "index.html", "w", encoding="utf-8", newline="\n") as f: f.write(h)
     print(f"已產生 index.html（{len(db['policies'])} 個機構）"); return 0
 
 if __name__ == "__main__": sys.exit(main())

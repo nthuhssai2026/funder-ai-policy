@@ -1,4 +1,6 @@
 __pycache__/
+*.tmp
 snapshots/
+auto.log
 server/.env
 server/usage.log

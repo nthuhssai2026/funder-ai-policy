@@ -66,9 +66,9 @@ dialog{width:min(860px,calc(100vw - 24px));max-height:88vh;border:0;border-radiu
 <section class="band" style="background:var(--soft)" id="notes"><div class="in notes"><div><h2>待團隊確認</h2><ul id="flags"></ul></div><div><h2>資料缺口</h2><ul id="gaps"></ul><h2 style="margin-top:28px">編碼方式</h2>
 <p>原清單的說明文字照錄，未改動。分類（例如「限周邊輔助」）是依文字所做的初步編碼，須由團隊覆核。「對品質與人類貢獻的立場」只編了會議討論版已判讀的 NIH、Horizon Europe、UKRI、DFG，其餘待編碼。</p><p id="watch" class="small"></p></div></div></section>
 <dialog id="dlg" aria-labelledby="dT"><div class="row"><h2 id="dT"></h2><button id="dX">關閉</button></div><div id="dB"></div></dialog>
-<script type="application/json" id="db">/*DATA*/</script><script type="application/json" id="pr">/*PROMPT*/</script><script type="application/json" id="ws">/*WATCH*/</script>
+<script type="application/json" id="db">/*DATA*/</script><script type="application/json" id="pr">/*PROMPT*/</script><script type="application/json" id="ws">/*WATCH*/</script><script type="application/json" id="hs">/*HIST*/</script>
 <script>{
-const $=i=>document.getElementById(i),J=i=>JSON.parse($(i).textContent),D=J('db'),P=D.policies,PROMPT=J('pr'),W=J('ws'),N='未載明';
+const $=i=>document.getElementById(i),J=i=>JSON.parse($(i).textContent),D=J('db'),P=D.policies,PROMPT=J('pr'),W=J('ws'),H=J('hs'),N='未載明';
 const API=/*API*/"";
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const DIM={reviewer:['審查人能不能用 AI','由嚴到寬排列。「不得輸入申請內容」指文件只交代輸入限制，未說明其他用途。'],scoring:['申請人用 AI，會不會影響評選','「不認定 AI 代筆」指由 AI 主要撰寫或直接生成的申請書不被接受。'],consequence:['有疑義時怎麼處理','「循既有程序」指通報、違反保密義務或既有學術倫理程序，未另訂 AI 專屬處置。'],disclosure:['申請人要不要揭露','依揭露義務強弱排列。']};
@@ -76,6 +76,8 @@ const V={reviewer:{n:'審查委員',dims:['reviewer','scoring','consequence'],co
 applicant:{n:'申請人',dims:['disclosure','scoring'],cols:['applicant','execution','selection'],s:['哪些機構要求揭露？哪些用途可以免揭露？','只用 AI 翻譯或潤飾，需要說明嗎？','揭露使用 AI，會不會影響評選？']},
 officer:{n:'承辦人（疑義處理）',dims:['consequence','disclosure','reviewer'],cols:['selection','consequence','who'],s:['哪些機構明文規定違規後果？各是什麼？','誰須聲明、誰能查閱聲明，各機構怎麼規定？','審查人不當使用 AI 時，可以怎麼處理？']}};
 const CN={applicant:'申請書撰寫與揭露',execution:'執行與成果報告',selection:'評選機制與疑義處理',reviewer:'審查人使用 AI',consequence:'疑義處理及後果',who:'誰須聲明／誰能查閱'},CODE={applicant:'disclosure',selection:'scoring',reviewer:'reviewer',consequence:'consequence'};
+const FN={'text.applicant':'申請書撰寫與揭露','text.execution':'執行與成果報告','text.selection':'評選機制與疑義處理','text.reviewer':'審查人使用 AI','text.consequence':'疑義處理及後果',declare_who:'誰須聲明',view_who:'誰能查閱',scope:'版本','codes.reviewer':'分類：審查人','codes.disclosure':'分類：揭露','codes.scoring':'分類：評選','codes.consequence':'分類：後果'};
+const fresh=p=>H.some(e=>e.id===p.id&&!e.reviewed);
 let st={v:'reviewer',dim:'reviewer',f:{}},busy=false,sample=null,backend=null,hist=[];
 const hay=p=>[p.name,p.full_name,p.short,p.region,p.scope,...Object.values(p.text),...Object.values(p.codes)].join(' ').toLowerCase();
 const base=()=>{const q=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);return P.filter(p=>q.every(w=>hay(p).includes(w))&&(!$('region').value||p.region===$('region').value)&&(!$('status').value||p.status===$('status').value)&&(!$('core').value||p.core))};
@@ -87,14 +89,14 @@ function draw(){const v=V[st.v],b=base(),r=rows();
  $('dims').innerHTML=v.dims.map(k=>`<button data-dim="${k}" aria-pressed="${k===st.dim}">${DIM[k][0]}</button>`).join('');
  $('spec').innerHTML=D.levels[st.dim].map(l=>{const a=b.filter(p=>p.codes[st.dim]===l);return `<div class="lv ${l===N?'un':''}"><button data-l="${l}" aria-pressed="${st.f[st.dim]===l}">${l}</button><b>${a.length}</b><div class="chips">${a.map(p=>`<button data-id="${p.id}" class="${p.status==='補充待核'?'add':''}">${esc(p.short)}</button>`).join('')}</div></div>`}).join('');
  $('thead').innerHTML='<th>機構</th>'+v.cols.map(c=>`<th>${CN[c]}</th>`).join('');
- $('tb').innerHTML=r.map(p=>`<tr><td><button class="open" data-id="${p.id}">${esc(p.name)}</button><div class="small">${esc(p.region)}${p.status==='補充待核'?'　<span class="hot">補充待核</span>':''}</div></td>${v.cols.map(c=>`<td data-l="${CN[c]}">${cell(p,c)}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="4">沒有符合的機構，請放寬篩選條件。</td></tr>';
+ $('tb').innerHTML=r.map(p=>`<tr><td><button class="open" data-id="${p.id}">${esc(p.name)}</button><div class="small">${esc(p.region)}${p.status==='補充待核'?'　<span class="hot">補充待核</span>':''}${fresh(p)?'　<span class="hot">自動更新待核</span>':''}</div></td>${v.cols.map(c=>`<td data-l="${CN[c]}">${cell(p,c)}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="4">沒有符合的機構，請放寬篩選條件。</td></tr>';
  const f=Object.entries(st.f).map(([k,x])=>`${DIM[k][0]}：${x}`).join('；');$('count').textContent=`符合 ${r.length} 個，共 ${P.length} 個機構`+(f?`（${f}）`:'');
  $('askD').textContent=r.length?`回答只依據目前篩選出的 ${r.length} 個機構，並附來源編號。改變上方篩選，提問範圍會跟著改變。`:'目前沒有符合的機構，請先放寬篩選條件。';$('send').disabled=busy||!r.length;
  $('sug').innerHTML=v.s.map(s=>`<button data-s="${s}">${s}</button>`).join('')}
 function open(id){const p=P.find(x=>x.id===id);if(!p)return;$('dT').textContent=p.name;const w=p.sources.map(s=>W[s.url]).filter(Boolean);
  const R=[['申請書撰寫與揭露',p.text.applicant],['執行與成果報告',p.text.execution],['評選機制與疑義處理',p.text.selection],['審查人使用 AI',p.text.reviewer],['疑義處理及後果',p.text.consequence],['誰須聲明',p.declare_who],['誰能查閱聲明',p.view_who],['初步編碼',`審查人：${p.codes.reviewer}；揭露：${p.codes.disclosure}；評選：${p.codes.scoring}；後果：${p.codes.consequence}；立場：${p.codes.stance}`],['適用範圍與版本',p.scope],['資料依據',`${p.status}。${p.basis}`]];
- $('dB').innerHTML=`<dl>${R.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}<dt>官方來源</dt><dd>${p.sources.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>${s.added?'（本次補充）':''}`).join('<br>')}</dd>${p.flag?`<dt class="hot">待確認</dt><dd>${esc(p.flag)}</dd>`:''}${w.length?`<dt>最近追蹤</dt><dd>${w.map(x=>esc(x.checked+' '+x.status)).join('<br>')}</dd>`:''}</dl>`;$('dlg').showModal()}
-const slim=r=>r.map(p=>({id:p.id,機構:p.name,地區:p.region,狀態:p.status,...p.text,誰須聲明:p.declare_who,誰能查閱:p.view_who,編碼:p.codes,版本:p.scope,待確認事項:p.flag}));
+ $('dB').innerHTML=`<dl>${R.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}<dt>官方來源</dt><dd>${p.sources.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>${s.added?'（本次補充）':''}`).join('<br>')}</dd>${p.flag?`<dt class="hot">待確認</dt><dd>${esc(p.flag)}</dd>`:''}${H.filter(e=>e.id===p.id).reverse().map(e=>`<dt class="${e.reviewed?'':'hot'}">${esc(e.date.slice(0,10))} 自動更新${e.reviewed?'':'，待核對'}</dt><dd>${esc(e.reason)}${e.changes.map(c=>`<p style="margin:8px 0 0"><b>${esc(FN[c.field]||c.field)}</b><br>舊：${esc(c.old)}<br>新：${esc(c.new)}<br><span class="small">原文依據：${esc(c.quote)}</span></p>`).join('')}</dd>`).join('')}${w.length?`<dt>最近追蹤</dt><dd>${w.map(x=>esc(x.checked+' '+x.status)).join('<br>')}</dd>`:''}</dl>`;$('dlg').showModal()}
+const slim=r=>r.map(p=>({id:p.id,機構:p.name,地區:p.region,狀態:p.status,...p.text,誰須聲明:p.declare_who,誰能查閱:p.view_who,編碼:p.codes,版本:p.scope,待確認事項:p.flag,自動更新待核:fresh(p)}));
 const pack=(q,r)=>`${PROMPT}\n\n使用者視角：${V[st.v].n}\n\n【資料】\n${JSON.stringify(slim(r))}\n\n【問題】\n${q}`;
 function show(el,t,ids){el.innerHTML=esc(t).replace(/\[(\d+(?:\s*[,、，]\s*\d+)*)\]/g,(m,g)=>g.split(/\s*[,、，]\s*/).map(n=>ids.has(+n)?`<button class="cite" data-id="${n}">${esc(P.find(p=>p.id==n).short)}</button>`:`[${n}：來源不在本次範圍]`).join(''))}
 async function ask(){const q=$('qa').value.trim(),r=rows();if(!q||busy||!r.length)return;if(!sample&&!backend){copy(pack(q,r),$('pack'));$('mode').textContent='這個頁面尚未連上問答服務。提問包已複製，請貼到你慣用的 AI。';return}
@@ -111,7 +113,7 @@ $('reset').onclick=()=>{for(const i of['q','region','status','core'])$(i).value=
 $('pack').onclick=()=>{const q=$('qa').value.trim()||'（請在此填入問題）';copy(pack(q,rows()),$('pack'))};
 $('csv').onclick=()=>{const c=x=>{x=String(x??'');if(/^[=+\-@]/.test(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};const H=['編號','機構','地區','資料狀態','申請書撰寫與揭露','執行與成果報告','評選機制與疑義處理','審查人使用AI','疑義處理及後果','誰須聲明','誰能查閱','編碼_審查人','編碼_揭露','編碼_評選','編碼_後果','編碼_立場','版本','來源','待確認'];copy([H,...rows().map(p=>[p.id,p.name,p.region,p.status,p.text.applicant,p.text.execution,p.text.selection,p.text.reviewer,p.text.consequence,p.declare_who,p.view_who,p.codes.reviewer,p.codes.disclosure,p.codes.scoring,p.codes.consequence,p.codes.stance,p.scope,p.sources.map(s=>s.url).join(' '),p.flag])].map(r=>r.map(c).join(',')).join('\r\n'),$('csv'))};
 const lim=P.filter(p=>p.codes.reviewer!==N).length,con=P.filter(p=>p.codes.consequence==='明文後果').length;
-$('lead').textContent=`${P.length} 個機構中，${lim} 個訂有審查人使用 AI 的規則，只有 ${con} 個寫明違規後果。資料日期 ${D.data_date}，以${D.base}。`;
+$('lead').textContent=`${P.length} 個機構中，${lim} 個訂有審查人使用 AI 的規則，只有 ${con} 個寫明違規後果。資料日期 ${H.map(e=>e.date.slice(0,10)).concat(D.data_date).sort().pop()}，以${D.base}。`;
 $('region').innerHTML='<option value="">全部</option>'+[...new Set(P.map(p=>p.region))].map(x=>`<option>${x}</option>`).join('');
 $('flags').innerHTML=P.filter(p=>p.flag).map(p=>`<li><b>${esc(p.short)}</b>　${esc(p.flag)}</li>`).join('');$('gaps').innerHTML=D.gaps.map(g=>`<li><b>${esc(g.target)}</b>　${esc(g.note)}</li>`).join('');
 const ck=Object.values(W).map(x=>x.checked).sort().pop();$('watch').textContent=ck?`官方網址最近一次自動追蹤：${ck}。`:'自動追蹤尚未執行過，官方網址的最近狀態會在第一次執行後顯示。';
